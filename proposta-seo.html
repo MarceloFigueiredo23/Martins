@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Martins Locações × V4 — SEO Geo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --v4-red-deep: #a10f14;
+      --v4-red-mid: #c4181e;
+      --cream: #fff;
+      --muted: rgba(255,255,255,0.88);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      font-size: 1.125rem;
+      background: var(--v4-red-deep);
+      color: var(--cream);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .blend-progress {
+      position: fixed; top: 0; left: 0; right: 0; height: 5px; z-index: 200;
+      background: linear-gradient(90deg, #fff, #ffd0d0);
+      transform-origin: left;
+      transform: scaleX(var(--slide-progress, 0.14));
+      transition: transform 0.4s var(--ease);
+    }
+    .slide-logo { position: absolute; top: 1.25rem; left: 1.5rem; z-index: 10; }
+    .slide-logo svg { height: clamp(22px, 3.5vh, 30px); width: auto; display: block; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.35)); }
+    .nav-dots { position: fixed; right: 1rem; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; gap: 0.45rem; }
+    .nav-dots a { width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.45); background: transparent; cursor: pointer; transition: all 0.3s var(--ease); }
+    .nav-dots a:hover, .nav-dots a.active { background: #fff; border-color: #fff; transform: scale(1.2); }
+    .nav-arrow {
+      position: fixed; top: 50%; transform: translateY(-50%); z-index: 100;
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.35); background: rgba(161,15,20,0.55);
+      color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .nav-arrow:hover:not(:disabled) { background: rgba(255,255,255,0.2); border-color: #fff; }
+    .nav-arrow:disabled { opacity: 0.25; cursor: default; }
+    .nav-arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+    .nav-arrow--prev { left: 1rem; }
+    .nav-arrow--next { right: 3rem; }
+    .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    section {
+      position: absolute; inset: 0;
+      padding: clamp(2.5rem, 5vh, 3.5rem) clamp(1.25rem, 4vw, 3rem) 4.5rem;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      overflow: hidden; opacity: 0; visibility: hidden;
+      transform: translateX(60px);
+      transition: opacity 0.4s var(--ease), transform 0.4s var(--ease), visibility 0.4s;
+      z-index: 0;
+    }
+    section.slide-active { opacity: 1; visibility: visible; transform: translateX(0); z-index: 2; }
+    section.slide-exit-left { transform: translateX(-60px); opacity: 0; }
+    section.slide-exit-right { transform: translateX(60px); opacity: 0; }
+    section::before {
+      content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(255, 74, 74, 0.45) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 55% at 85% 90%, rgba(255, 42, 26, 0.35) 0%, transparent 50%),
+        radial-gradient(ellipse 100% 100% at 50% 50%, var(--v4-red-mid) 0%, var(--v4-red-deep) 70%, #6b080c 100%);
+    }
+    .inner { position: relative; z-index: 2; width: 100%; max-width: 1080px; max-height: calc(100vh - 5rem); overflow-y: auto; }
+    .glass {
+      background: rgba(255,255,255,0.14); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.28); border-radius: 22px;
+      padding: clamp(1.25rem, 3vh, 2rem) clamp(1.35rem, 3.5vw, 2rem);
+      box-shadow: 0 12px 40px rgba(80, 0, 0, 0.25);
+    }
+    .eyebrow { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #ffe0e0; margin-bottom: 0.6rem; }
+    h1, h2, h3 { font-family: Outfit, sans-serif; font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; color: #fff; }
+    h2 { font-size: clamp(1.65rem, 4vh, 2.35rem); margin-bottom: 0.6rem; }
+    .gold-line { width: 64px; height: 4px; background: linear-gradient(90deg, #fff, #ffd0d0); border-radius: 2px; margin: 0.6rem 0 1.1rem; }
+    .lead { font-size: clamp(1rem, 1.75vh, 1.12rem); color: var(--muted); max-width: 760px; line-height: 1.55; }
+
+    #capa .inner { text-align: center; }
+    .capa-partnership { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin: 0.5rem 0 0.75rem; font-size: 1.05rem; color: var(--muted); }
+    .capa-partnership .x { opacity: 0.5; }
+    #capa h1 { font-size: clamp(2.2rem, 6vh, 3.35rem); margin-bottom: 0.85rem; }
+    #capa h1 em { font-style: normal; color: #ffe8e8; }
+    .capa-badge {
+      display: inline-block; margin-top: 1.25rem; padding: 0.5rem 1.15rem; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.45); font-size: 0.85rem; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase; background: rgba(255,255,255,0.12);
+    }
+    .slide-hint { margin-top: 1.75rem; font-size: 0.9rem; color: rgba(255,255,255,0.5); }
+    .rule-box, .stakes-callout {
+      margin-top: 0.85rem; padding: 0.75rem 1rem; border-radius: 12px;
+      border: 1px dashed rgba(255,255,255,0.35); background: rgba(0,0,0,0.12);
+      font-size: 0.88rem; color: var(--muted);
+    }
+    .stakes-callout { border-style: solid; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.1); }
+    .stakes-callout strong { color: #fff; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1rem; }
+    .card { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22); border-radius: 16px; padding: 1rem 1.15rem; }
+    .card-num { font-family: Outfit; font-size: 0.85rem; font-weight: 800; color: #ffe0e0; margin-bottom: 0.35rem; }
+    .card h3 { font-size: 1.05rem; margin-bottom: 0.35rem; }
+    .card p { font-size: 0.92rem; color: var(--muted); line-height: 1.5; }
+    .card.featured { border-color: #fff; background: rgba(255,255,255,0.22); }
+
+    .list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem; }
+    .list li { font-size: 0.95rem; color: var(--muted); padding-left: 1.4rem; position: relative; }
+    .list li::before { content: "✓"; position: absolute; left: 0; color: #fff; font-weight: 700; }
+    .list.excluded li::before { content: "—"; color: rgba(255,255,255,0.45); }
+
+    /* Comparativo agência vs V4 */
+    .cmp-vision { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.85rem; }
+    .cmp-col { border-radius: 16px; padding: 1rem 1.1rem; border: 1px solid rgba(255,255,255,0.22); }
+    .cmp-col.them { background: rgba(0,0,0,0.15); }
+    .cmp-col.us { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.45); }
+    .cmp-col h3 { font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .cmp-col .tag { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #ffe0e0; margin-bottom: 0.35rem; }
+    .cmp-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.35rem; }
+    .cmp-col ul li { font-size: 0.82rem; color: var(--muted); padding-left: 1rem; position: relative; line-height: 1.4; }
+    .cmp-col.them ul li::before { content: "·"; position: absolute; left: 0; color: rgba(255,255,255,0.5); }
+    .cmp-col.us ul li::before { content: "✓"; position: absolute; left: 0; color: #fff; font-weight: 700; }
+
+    .cmp-wrap { margin-top: 0.65rem; overflow-x: auto; }
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; min-width: 720px; }
+    .cmp-table th, .cmp-table td {
+      padding: 0.4rem 0.5rem; text-align: left; vertical-align: top;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .cmp-table thead th {
+      font-family: Outfit; font-size: 0.82rem; font-weight: 700; color: #fff;
+      background: rgba(255,255,255,0.08);
+    }
+    .cmp-table thead th.col-v4 { background: rgba(255,255,255,0.22); border-top: 2px solid #fff; }
+    .cmp-table .phase-row td {
+      font-family: Outfit; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #ffe0e0; background: rgba(0,0,0,0.2); padding-top: 0.55rem;
+    }
+    .cmp-table td:first-child { color: var(--muted); max-width: 200px; }
+    .cmp-table .col-them { color: rgba(255,255,255,0.75); width: 28%; }
+    .cmp-table .col-v4 { color: #fff; width: 32%; background: rgba(255,255,255,0.04); }
+    .cmp-table .win { color: #fff; font-weight: 600; }
+    .cmp-table .gap { color: rgba(255,200,200,0.85); }
+    .cmp-table .same { color: rgba(255,255,255,0.7); }
+
+    .compare-wrap { margin-top: 0.65rem; overflow-x: auto; }
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; min-width: 680px; }
+    .compare-table th, .compare-table td {
+      padding: 0.4rem 0.5rem; text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .compare-table th:first-child, .compare-table td:first-child { text-align: left; color: var(--muted); max-width: 220px; }
+    .compare-table thead th {
+      font-family: Outfit; font-size: 0.85rem; font-weight: 700; color: #fff;
+      background: rgba(255,255,255,0.08); vertical-align: bottom;
+    }
+    .compare-table thead th.featured-col { background: rgba(255,255,255,0.22); border-top: 2px solid #fff; }
+    .compare-table .yes { color: #fff; font-weight: 700; }
+    .compare-table .no { color: rgba(255,255,255,0.3); }
+    .compare-table .note { color: #ffe8e8; font-size: 0.7rem; }
+    .plan-pill {
+      display: inline-block; margin-top: 0.2rem; padding: 0.15rem 0.45rem; border-radius: 999px;
+      font-size: 0.58rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.35); color: #ffe8e8;
+    }
+    .plan-pill.rec { background: rgba(255,255,255,0.2); border-color: #fff; }
+
+    .plans-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 0.85rem; align-items: stretch; }
+    .plan {
+      border-radius: 18px; padding: 1.1rem 1.15rem;
+      border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12);
+      display: flex; flex-direction: column;
+    }
+    .plan.featured { border-color: #fff; background: rgba(255,255,255,0.22); box-shadow: 0 8px 32px rgba(80,0,0,0.2); transform: scale(1.02); }
+    .plan-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #ffe8e8; margin-bottom: 0.35rem; }
+    .plan h3 { font-size: 1.02rem; margin-bottom: 0.15rem; }
+    .plan-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 0.5rem; min-height: 2.4em; }
+    .plan-price { font-family: Outfit; font-size: 1.75rem; font-weight: 800; line-height: 1; margin-top: auto; }
+    .plan-price small { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .plan-total { font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem; }
+    .plan ul { list-style: none; margin-top: 0.5rem; flex: 1; }
+    .plan ul li { font-size: 0.8rem; color: var(--muted); padding: 0.15rem 0 0.15rem 0.9rem; position: relative; }
+    .plan ul li::before { content: "·"; position: absolute; left: 0; color: #fff; font-weight: 700; }
+
+    .cta-box {
+      margin-top: 0.85rem; padding: 1rem 1.15rem; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.1);
+    }
+    .cta-box h3 { font-size: 1.02rem; margin-bottom: 0.35rem; }
+    .cta-box p { font-size: 0.9rem; color: var(--muted); }
+
+    .deck-footer {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 150;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.75rem 1.25rem; background: rgba(107,8,12,0.85); font-size: 0.85rem;
+    }
+    .deck-footer .progress-wrap { flex: 1; max-width: 120px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; margin: 0 1rem; overflow: hidden; }
+    .deck-footer .progress-fill { height: 100%; background: #fff; width: 14%; transition: width 0.35s var(--ease); }
+
+    @media (max-width: 900px) {
+      .plans-3, .cmp-vision { grid-template-columns: 1fr; }
+      .plan.featured { transform: none; }
+    }
+    @media (max-width: 700px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .slide-logo { left: 1rem; top: 1rem; }
+      .nav-arrow--next { right: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blend-progress" aria-hidden="true"></div>
+  <nav class="nav-dots" aria-label="Slides">
+    <a href="#" data-slide="1" class="active" title="Capa"></a>
+    <a href="#" data-slide="2" title="Contexto"></a>
+    <a href="#" data-slide="3" title="Comparativo"></a>
+    <a href="#" data-slide="4" title="Escopo detalhado"></a>
+    <a href="#" data-slide="5" title="SEO Geo"></a>
+    <a href="#" data-slide="6" title="Entregáveis"></a>
+    <a href="#" data-slide="7" title="Social Media"></a>
+    <a href="#" data-slide="8" title="Investimento"></a>
+  </nav>
+  <button type="button" class="nav-arrow nav-arrow--prev" id="prevBtn" aria-label="Anterior" disabled>
+    <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <button type="button" class="nav-arrow nav-arrow--next" id="nextBtn" aria-label="Próximo">
+    <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+
+  <template id="v4-logo-tpl">
+    <div class="slide-logo" aria-label="V4 Company">
+      <svg fill="white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 77 20"><path fill="#fff" d="M33.023 3.575c-2.001.003-3.093 1.21-3.09 3.32l.008 6.858c.003 2.11 1.098 3.315 3.1 3.312 2-.003 3.092-1.21 3.09-3.32l-.009-6.858c-.003-2.11-1.097-3.315-3.099-3.312zm.015 11.606c-.649.001-1.057-.356-1.058-1.298l-.009-7.122c-.001-.942.406-1.3 1.055-1.302.648 0 1.057.357 1.058 1.299l.009 7.122c.001.942-.407 1.3-1.055 1.301zm-6.1-3.176l.002 1.884c.001.942-.406 1.282-1.055 1.283-.648 0-1.056-.338-1.058-1.28l-.009-7.122c-.001-.942.406-1.3 1.055-1.302.648 0 1.057.357 1.058 1.299l.002 1.413 1.927-.002-.002-1.281c-.002-2.11-1.041-3.315-3.043-3.313-2 .003-3.037 1.21-3.034 3.32l.008 6.859c.003 2.11 1.042 3.314 3.043 3.312 2.002-.003 3.038-1.21 3.035-3.32l-.002-1.752-1.927.002zM13.055 6.352L8.68 10.813c-.06.062-.017.166.067.166l4.382-.006a.096.096 0 00.096-.097l-.006-4.456c0-.087-.103-.13-.163-.068zm5.862 7.88l-2.687.004a.035.035 0 00-.035.035l.004 2.879c0 .02-.015.035-.035.035l-3.01.004a.035.035 0 01-.034-.035l-.004-2.879a.035.035 0 00-.034-.035l-8.796.012a.141.141 0 01-.14-.142l-.003-2.624v-.004a.795.795 0 01.223-.588l8.758-8.928a.035.035 0 01.025-.01l2.846-.004c.005 0 .009.001.014.003a.367.367 0 01.216.348l.01 8.677c0 .019.017.035.036.035l2.641-.004a.035.035 0 00.035-.035l-.011-8.5c-.002-1.364-1.1-2.478-2.442-2.476L4.18.016a.035.035 0 00-.034.036l.008 6.856c0 .031.037.047.06.025l4.994-5.064a.034.034 0 01.024-.01l2.603-.003c.03 0 .046.037.025.06l-8.118 8.41a.034.034 0 01-.049 0l-1.529-1.55a.036.036 0 01-.01-.026L2.143.074A.035.035 0 002.104.04C.976.185.086 1.131 0 2.294v5.972l.011 8.9a2.48 2.48 0 001.937 2.424h14.974c1.15-.199 2.034-1.224 2.032-2.448l-.003-2.873a.035.035 0 00-.035-.036zM66.47 3.682l.01 7.895-2.104-7.892-2.557.003.017 13.19 1.834-.003-.012-9.553 2.55 9.55 2.094-.004-.016-13.188-1.816.002zm-23.33.031l-1.378 9.366-1.513-9.362-2.835.003.017 13.19 1.779-.003-.012-9.327 1.532 9.325 1.927-.003 1.396-9.46.012 9.458 1.928-.002-.017-13.19-2.835.005h-.001zm33.133-.043l-1.946.002-1.549 6.013-1.564-6.009-2.131.003 2.587 8.814.005 4.371 2.039-.003-.006-4.37 2.565-8.821zm-20.44.026l-2.058 13.192 1.871-.003.35-2.393 2.501-.003.355 2.392 2.057-.003-2.092-13.186-2.983.004zm.42 9.005l.974-6.67.99 6.668-1.964.002zm-5.793-8.998l-3.002.004.017 13.189 2.038-.003-.006-4.955.964-.002c2.038-.002 3.037-1.153 3.035-3.263l-.003-1.715c-.002-2.11-1.005-3.258-3.043-3.255zm.008 6.35h-.964L49.5 5.589l.964-.001c.648-.001 1.001.3 1.002 1.242l.003 1.978c.001.942-.35 1.245-1 1.245z"></path></svg>
+    </div>
+  </template>
+
+  <div class="deck" id="deck">
+
+    <section id="capa" class="slide-active" data-slide="1">
+      <div class="inner">
+        <div class="capa-partnership">
+          <span>Martins Locações</span>
+          <span class="x">×</span>
+          <span>V4 Company</span>
+        </div>
+        <h1>SEO Geo<br /><em>Domínio local no DF</em></h1>
+        <p class="lead" style="margin:0.75rem auto 0; text-align:center; max-width:680px;">
+          Quando alguém busca locação de equipamento, terraplanagem ou disk entulho em Brasília — a Martins precisa aparecer no Google, no Maps e nas respostas de IA. <strong style="color:#fff">Sem pagar clique.</strong>
+        </p>
+        <span class="capa-badge">Plano recomendado · SEO Geo Growth · 12 meses</span>
+        <p class="slide-hint">Setas ← → · scroll · swipe</p>
+      </div>
+    </section>
+
+    <section id="contexto" data-slide="2">
+      <div class="inner glass">
+        <p class="eyebrow">Contexto</p>
+        <h2>Mesmo objetivo.<br />Operação integrada.</h2>
+        <div class="gold-line"></div>
+        <p class="lead">A Martins recebeu proposta de tráfego orgânico local — auditoria, Google da empresa, páginas para buscas específicas e posicionamento em IA. O objetivo está certo. A diferença é <strong style="color:#fff">quem executa</strong> e <strong style="color:#fff">como isso se conecta</strong> ao que a V4 já faz na conta.</p>
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-num">01</div>
+            <h3>6 lojas no DF</h3>
+            <p>Escoras, andaimes, máquinas e serviços em Taguatinga, Guará e Entorno — cada busca local é uma obra em disputa.</p>
+          </article>
+          <article class="card">
+            <div class="card-num">02</div>
+            <h3>Hoje</h3>
+            <p>Indicação + mídia paga sustentam o funil. Quando a verba pausa, não há colchão orgânico estruturado.</p>
+          </article>
+          <article class="card featured">
+            <div class="card-num">03</div>
+            <h3>O que falta</h3>
+            <p>Segundo canal previsível: quem pesquisa antes de ligar precisa encontrar a Martins antes da concorrência.</p>
+          </article>
+        </div>
+        <p class="stakes-callout"><strong>Cada busca perdida</strong> — “locação de escora Brasília”, “terraplanagem DF”, “disk entulho” — é obra que vai para o concorrente sem vocês pagarem nada por ela.</p>
+      </div>
+    </section>
+
+    <section id="comparativo" data-slide="3">
+      <div class="inner glass">
+        <p class="eyebrow">Visão comparativa</p>
+        <h2>O que a outra agência propõe<br />vs. o que a V4 faz.</h2>
+        <div class="gold-line"></div>
+        <div class="cmp-vision">
+          <div class="cmp-col them">
+            <p class="tag">Proposta recebida</p>
+            <h3>Tráfego orgânico · SEO + AEO + GEP + Local</h3>
+            <ul>
+              <li>Auditoria técnica + on-page + schema</li>
+              <li>Google Business Profile configurado</li>
+              <li>Q&amp;A para buscas por IA (AEO)</li>
+              <li>Citações locais + até 4 LPs long-tail/mês</li>
+              <li>Monitoramento e manutenção mensal</li>
+              <li>Agência nova — começa do zero na operação</li>
+              <li>Blog e páginas custom fora do pacote</li>
+            </ul>
+          </div>
+          <div class="cmp-col us">
+            <p class="tag">V4 · SEO Geo Growth</p>
+            <h3>SEO + GEO + Local · 6 unidades DF</h3>
+            <ul>
+              <li>Mesma base técnica + auditoria avançada</li>
+              <li>Perfil Google das 6 lojas otimizado</li>
+              <li>GEO: conteúdo + FAQ para IA e Google AI Overviews</li>
+              <li>4 conteúdos/páginas otimizadas por mês</li>
+              <li>Monitoramento quinzenal + relatório detalhado</li>
+              <li>Squad V4 que já roda mídia e conhece a Martins</li>
+              <li>4 textos/mês inclusos — sem custo extra de blog</li>
+            </ul>
+          </div>
+        </div>
+        <p class="rule-box"><strong style="color:#fff">Resumo:</strong> a proposta deles cobre o que vocês precisam. A V4 cobre o <strong style="color:#fff">mesmo escopo</strong>, inclui o conteúdo que eles excluem, e roda <strong style="color:#fff">integrado à mídia</strong> que já gerenciamos — sem trocar de time.</p>
+      </div>
+    </section>
+
+    <section id="comparativo-detalhe" data-slide="4">
+      <div class="inner glass">
+        <p class="eyebrow">Escopo item a item</p>
+        <h2>Setup e gestão mensal<br />lado a lado.</h2>
+        <div class="gold-line"></div>
+        <div class="cmp-wrap">
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th>Entregável</th>
+                <th>Outra agência</th>
+                <th class="col-v4">V4 · SEO Geo Growth</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="phase-row"><td colspan="3">Etapa de setup</td></tr>
+              <tr>
+                <td>Auditoria técnica do site</td>
+                <td class="col-them same">Incluso</td>
+                <td class="col-v4 win">Incluso + avançada</td>
+              </tr>
+              <tr>
+                <td>Pesquisa de palavras-chave locais e long-tail</td>
+                <td class="col-them same">Local + long-tail</td>
+                <td class="col-v4 win">Ilimitada + intenção de busca</td>
+              </tr>
+              <tr>
+                <td>Otimização on-page (páginas existentes)</td>
+                <td class="col-them same">Incluso</td>
+                <td class="col-v4 win">Até 10 páginas estratégicas</td>
+              </tr>
+              <tr>
+                <td>Google Business Profile</td>
+                <td class="col-them same">Configuração completa</td>
+                <td class="col-v4 win">6 unidades no DF</td>
+              </tr>
+              <tr>
+                <td>Schema + Q&amp;A para IA (AEO/GEO)</td>
+                <td class="col-them same">Estrutura Q&amp;A</td>
+                <td class="col-v4 win">Schema FAQ + conteúdo GEO</td>
+              </tr>
+              <tr>
+                <td>Citações locais</td>
+                <td class="col-them same">Mapeamento + construção</td>
+                <td class="col-v4 win">SEO local + links relevantes</td>
+              </tr>
+              <tr>
+                <td>Template de LP para long-tail</td>
+                <td class="col-them same">Template CMS (ACF)</td>
+                <td class="col-v4 win">4 páginas/conteúdos otimizados/mês</td>
+              </tr>
+              <tr class="phase-row"><td colspan="3">Gestão mensal</td></tr>
+              <tr>
+                <td>Monitoramento de posições</td>
+                <td class="col-them same">Mensal</td>
+                <td class="col-v4 win">Quinzenal</td>
+              </tr>
+              <tr>
+                <td>Manutenção técnica</td>
+                <td class="col-them same">Conforme necessidade</td>
+                <td class="col-v4 win">Contínua + auditoria recorrente</td>
+              </tr>
+              <tr>
+                <td>Atualização do Perfil Google</td>
+                <td class="col-them same">Incluso</td>
+                <td class="col-v4 win">Incluso (6 lojas)</td>
+              </tr>
+              <tr>
+                <td>Produção de conteúdo / LPs long-tail</td>
+                <td class="col-them same">Até 4 LPs/mês</td>
+                <td class="col-v4 win">4 conteúdos/páginas/mês</td>
+              </tr>
+              <tr>
+                <td>Posicionamento GEO (menções locais)</td>
+                <td class="col-them same">Citações + monitoramento</td>
+                <td class="col-v4 win">SEO local + link building leve</td>
+              </tr>
+              <tr>
+                <td>Blog fora do calendário</td>
+                <td class="col-them gap">Não incluso</td>
+                <td class="col-v4 win">4 textos/mês no pacote</td>
+              </tr>
+              <tr>
+                <td>Integração com mídia paga V4</td>
+                <td class="col-them gap">Não mencionado</td>
+                <td class="col-v4 win">Mesmo squad · estratégia unificada</td>
+              </tr>
+              <tr>
+                <td>Conhece a operação Martins</td>
+                <td class="col-them gap">Agência externa</td>
+                <td class="col-v4 win">Cliente V4 desde 2025</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="entrega" data-slide="5">
+      <div class="inner glass">
+        <p class="eyebrow">O que é SEO Geo</p>
+        <h2>Três frentes.<br />Um plano.</h2>
+        <div class="gold-line"></div>
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-num">SEO</div>
+            <h3>Google tradicional</h3>
+            <p>Ranquear para “locação de andaime DF”, “escora para laje”, “terraplanagem Brasília” e dezenas de buscas de equipamento e serviço.</p>
+          </article>
+          <article class="card">
+            <div class="card-num">GEO</div>
+            <h3>Buscas por IA</h3>
+            <p>Aparecer em ChatGPT, Google AI Overviews e Perplexity — o que a concorrente chama de AEO, a V4 entrega com conteúdo + FAQ estruturado.</p>
+          </article>
+          <article class="card featured">
+            <div class="card-num">Local</div>
+            <h3>Maps + perto de mim</h3>
+            <p>Dominar o Google Maps nas 6 lojas — quem busca no celular no canteiro precisa ver a Martins primeiro.</p>
+          </article>
+        </div>
+        <div class="grid-2" style="margin-top:0.85rem">
+          <div class="glass" style="padding:1rem 1.15rem;background:rgba(0,0,0,0.15)">
+            <p class="eyebrow" style="margin-bottom:0.4rem">Incluso no SEO Geo Growth</p>
+            <ul class="list">
+              <li>Profissional SEO + Account Manager V4</li>
+              <li>Auditoria técnica avançada + on-page contínuo</li>
+              <li>4 conteúdos/páginas otimizadas por mês</li>
+              <li>SEO local das 6 unidades + Perfil Google</li>
+              <li>Link building leve + análise de concorrência</li>
+              <li>Relatório detalhado + reunião estratégica mensal</li>
+            </ul>
+          </div>
+          <div class="glass" style="padding:1rem 1.15rem;background:rgba(0,0,0,0.15)">
+            <p class="eyebrow" style="margin-bottom:0.4rem">Fora do escopo</p>
+            <ul class="list excluded">
+              <li>Mídia paga (já contratada na V4 — segue separada)</li>
+              <li>Redesign ou desenvolvimento de site</li>
+              <li>CRM e réguas comerciais</li>
+              <li>Produção de fotos e material de catálogo</li>
+              <li>Licenças de ferramentas externas</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="planos" data-slide="6">
+      <div class="inner glass">
+        <p class="eyebrow">Entregáveis V4</p>
+        <h2>Entregáveis do<br />SEO Geo Growth.</h2>
+        <div class="gold-line"></div>
+        <div class="compare-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Entregável</th>
+                <th class="featured-col">SEO Geo Growth</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Auditoria técnica avançada</td><td class="yes">✓</td></tr>
+              <tr><td>Pesquisa de palavras-chave</td><td class="note">ilimitada</td></tr>
+              <tr><td>On-page (até 10 páginas)</td><td class="yes">✓</td></tr>
+              <tr><td>Produção de conteúdo</td><td class="yes">✓</td></tr>
+              <tr><td>Posts / páginas por mês</td><td class="note">4/mês</td></tr>
+              <tr><td>SEO local + Perfil Google</td><td class="yes">✓ · 6 lojas DF</td></tr>
+              <tr><td>Link building</td><td class="yes">✓</td></tr>
+              <tr><td>GEO / otimização para IA</td><td class="yes">✓</td></tr>
+              <tr><td>Monitoramento</td><td class="note">quinzenal</td></tr>
+              <tr><td>Reuniões</td><td class="note">estratégica mensal</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="rule-box">Plano que cobre o escopo da proposta recebida — integrado à mídia V4 e ao squad que já conhece a Martins.</p>
+      </div>
+    </section>
+
+    <section id="social" data-slide="7">
+      <div class="inner glass">
+        <p class="eyebrow">Add-on · Social Media</p>
+        <h2>Presença nas redes<br />com ritmo e padrão.</h2>
+        <div class="gold-line"></div>
+        <p class="lead">Complemento ao SEO Geo: manter Instagram e Facebook ativos com conteúdo de obra, equipamentos e serviços — sem depender só de indicação ou mídia paga.</p>
+        <div class="grid-2">
+          <div class="glass" style="padding:1rem 1.15rem;background:rgba(0,0,0,0.15)">
+            <p class="eyebrow" style="margin-bottom:0.4rem">Incluso no pacote Social</p>
+            <ul class="list">
+              <li><strong style="color:#fff">8 a 10 peças por mês</strong> (feed, carrossel ou reels)</li>
+              <li>Calendário editorial alinhado à sazonalidade de obras</li>
+              <li>Copy + design + adaptação para cada rede</li>
+              <li>Publicação e monitoramento básico de engajamento</li>
+              <li>Social Media + Designer no squad V4</li>
+              <li>Integração com a estratégia de mídia e SEO</li>
+            </ul>
+          </div>
+          <div class="glass" style="padding:1rem 1.15rem;background:rgba(0,0,0,0.15)">
+            <p class="eyebrow" style="margin-bottom:0.4rem">Fora do escopo Social</p>
+            <ul class="list excluded">
+              <li>Produção de fotos e vídeos em canteiro (material do cliente)</li>
+              <li>Gestão de comentários e DMs comercial</li>
+              <li>Impulsionamento de posts (mídia paga à parte)</li>
+              <li>TikTok, LinkedIn ou novas redes sem acordo</li>
+            </ul>
+          </div>
+        </div>
+        <p class="rule-box">Pode contratar <strong style="color:#fff">isolado</strong> ou em <strong style="color:#fff">combo com SEO Geo Growth</strong> — valores no slide seguinte.</p>
+      </div>
+    </section>
+
+    <section id="investimento" data-slide="8">
+      <div class="inner glass">
+        <p class="eyebrow">Investimento</p>
+        <h2>SEO · Social · combo 12 meses.</h2>
+        <div class="gold-line"></div>
+        <div class="plans-3">
+          <article class="plan">
+            <div class="plan-label">EXECUTAR · SEO Geo</div>
+            <h3>SEO Geo Growth</h3>
+            <p class="plan-sub">Equivale e supera a proposta recebida — integrado à V4</p>
+            <ul>
+              <li>Auditoria avançada + conteúdo e local</li>
+              <li>4 páginas/conteúdos/mês + 6 lojas DF</li>
+              <li>GEO + mídia no mesmo squad</li>
+            </ul>
+            <div class="plan-price">R$ 3.600 <small>/mês</small></div>
+            <p class="plan-total">TCV 12m: <strong style="color:#fff">R$ 43.200</strong></p>
+          </article>
+          <article class="plan">
+            <div class="plan-label">EXECUTAR · Add-on</div>
+            <h3>Social Media</h3>
+            <p class="plan-sub">8 a 10 peças/mês · Instagram e Facebook</p>
+            <ul>
+              <li>Calendário + copy + design + publicação</li>
+              <li>Integrado ao squad V4 da Martins</li>
+              <li>Contrato avulso ou junto ao SEO</li>
+            </ul>
+            <div class="plan-price">R$ 3.000 <small>/mês</small></div>
+            <p class="plan-total">TCV 12m: <strong style="color:#fff">R$ 36.000</strong></p>
+          </article>
+          <article class="plan featured">
+            <div class="plan-label">Combo · Recomendado</div>
+            <h3>SEO Geo Growth + Social</h3>
+            <p class="plan-sub">Orgânico + redes · um time · um plano de crescimento</p>
+            <ul>
+              <li>Tudo do SEO Geo Growth (R$ 3.600)</li>
+              <li>Tudo do Social Media (R$ 3.000)</li>
+              <li><strong style="color:#fff">Fechando os dois juntos:</strong> valor único</li>
+            </ul>
+            <div class="plan-price">R$ 5.000 <small>/mês</small></div>
+            <p class="plan-total">TCV 12m: <strong style="color:#fff">R$ 60.000</strong> · economia de R$ 1.600/mês vs. avulso</p>
+          </article>
+        </div>
+        <div class="cta-box">
+          <h3>Próximo passo</h3>
+          <p>Recomendamos o <strong>combo SEO Geo Growth + Social Media</strong> — R$ 5.000/mês: domínio no Google e presença ativa nas redes, mesmo squad, sem trocar de agência. Kickoff em até 5 dias úteis após assinatura · alinhar até <strong>30 de junho de 2026</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="deck-footer">
+    <span>Martins Locações × V4 · SEO Geo + Social</span>
+    <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+    <span id="slideCounter">1 / 8</span>
+  </footer>
+
+  <script>
+  (function () {
+    const logoTpl = document.getElementById("v4-logo-tpl");
+    document.querySelectorAll("#deck section").forEach((slide) => {
+      slide.insertBefore(logoTpl.content.cloneNode(true), slide.firstChild);
+    });
+
+    const TOTAL = 8;
+    let current = 1;
+    const slides = Array.from(document.querySelectorAll("#deck section[id]"));
+    const navLinks = document.querySelectorAll(".nav-dots a");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressFill = document.getElementById("progressFill");
+    const slideCounter = document.getElementById("slideCounter");
+    const blendBar = document.querySelector(".blend-progress");
+
+    function updateUI() {
+      const p = current / TOTAL;
+      if (progressFill) progressFill.style.width = (p * 100) + "%";
+      if (slideCounter) slideCounter.textContent = current + " / " + TOTAL;
+      if (blendBar) blendBar.style.transform = "scaleX(" + Math.max(0.05, p) + ")";
+      document.documentElement.style.setProperty("--slide-progress", p);
+      if (prevBtn) prevBtn.disabled = current === 1;
+      if (nextBtn) nextBtn.disabled = current === TOTAL;
+      navLinks.forEach((a) => a.classList.toggle("active", Number(a.dataset.slide) === current));
+    }
+
+    function goTo(n, dir) {
+      if (n < 1 || n > TOTAL || n === current) return;
+      const prev = slides[current - 1];
+      const next = slides[n - 1];
+      const fwd = dir === "forward" || (dir !== "back" && n > current);
+      prev.classList.remove("slide-active");
+      prev.classList.add(fwd ? "slide-exit-left" : "slide-exit-right");
+      setTimeout(() => prev.classList.remove("slide-exit-left", "slide-exit-right"), 420);
+      next.classList.add("slide-active");
+      current = n;
+      updateUI();
+    }
+
+    if (prevBtn) prevBtn.addEventListener("click", () => goTo(current - 1, "back"));
+    if (nextBtn) nextBtn.addEventListener("click", () => goTo(current + 1, "forward"));
+    navLinks.forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); goTo(Number(a.dataset.slide)); }));
+
+    document.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) < 20) return;
+      e.preventDefault();
+      goTo(current + (e.deltaY > 0 ? 1 : -1), e.deltaY > 0 ? "forward" : "back");
+    }, { passive: false });
+
+    document.addEventListener("keydown", (e) => {
+      if (["ArrowRight", " ", "PageDown"].includes(e.key)) { e.preventDefault(); goTo(current + 1, "forward"); }
+      if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); goTo(current - 1, "back"); }
+    });
+
+    let tx = 0;
+    document.addEventListener("touchstart", (e) => { tx = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].screenX - tx;
+      if (Math.abs(dx) > 50) goTo(current + (dx < 0 ? 1 : -1), dx < 0 ? "forward" : "back");
+    }, { passive: true });
+
+    updateUI();
+  })();
+  </script>
+</body>
+</html>
